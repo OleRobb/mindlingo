@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindLingo Prototype</title>
+    <style>
+        /* --- Generelt Oppsett --- */
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* --- Telefon Design --- */
+        .phone {
+            width: 320px;
+            height: 650px;
+            background-color: #000;
+            border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            padding: 10px;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .notch {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 25px;
+            background-color: #000;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            z-index: 10;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            background-color: #fff;
+            border-radius: 30px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            /* Sentrering av innhold i skjermen */
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Farger og Design --- */
+        :root {
+            --primary-blue: #89CFF0;
+            --dark-blue: #5ca0c0;
+            --text-color: #333;
+        }
+
+        /* --- Skjermer --- */
+        .page {
+            display: none; /* Skjuler alle sider som standard */
+            height: 100%;
+            width: 100%;
+            flex-direction: column;
+            /* Sentrering av innhold på hver side */
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Synliggjør aktiv side */
+        .page.active {
+            display: flex;
+        }
+
+        /* Låseskjerm */
+        #lock-screen {
+            background: linear-gradient(135deg, #e0f7fa 0%, #ffffff 100%);
+            /* padding-top fjernet for bedre sentrering */
+        }
+
+        .time {
+            font-size: 3rem;
+            color: #333;
+            font-weight: 200;
+            margin-bottom: 20px;
+        }
+
+        .notification {
+            background-color: rgba(255, 255, 255, 0.95);
+            width: 85%;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(137, 207, 240, 0.3);
+            cursor: pointer;
+            animation: popIn 0.5s ease-out;
+            border-left: 5px solid var(--primary-blue);
+        }
+
+        .notification:active {
+            transform: scale(0.98);
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* App Hjem */
+        #app-screen {
+            background-color: #fff;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+
+        .logo-text {
+            font-family: sans-serif;
+            font-weight: 300;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            color: #000;
+        }
+        .logo-sub {
+            font-size: 0.5rem;
+            letter-spacing: 3px;
+            margin-top: 5px;
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+        .heart-icon {
+            font-size: 2rem;
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+        }
+
+        .question-card {
+            background-color: #f9fcff;
+            border: 1px solid #e1eff7;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .question-card:active {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+
+        /* Generisk innholdsside */
+        .generic-content {
+            padding: 40px 20px;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+        
+        .back-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            border: none;
+            background: #eee;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* Skala (0-10) */
+        #detail-screen {
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .scale-container {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .scale-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-blue);
+            background: white;
+            color: var(--primary-blue);
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .scale-btn.active {
+            background: var(--primary-blue);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Rewind Overlay */
+        .rewind-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: none; /* Styres av JS */
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            flex-direction: column;
+        }
+        
+        .rewind-icon {
+            font-size: 3rem;
+            color: var(--primary-blue);
+            animation: spinReverse 0.8s infinite linear;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(-20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes spinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+            
+            <div id="lock-screen" class="page active">
+                <div class="time" id="clock">12:00</div>
+                <div class="notification" onclick="navigateTo('app-screen')">
+                    <div class="notification-header">
+                        <span>MINDLINGO</span>
+                        <span>Nå</span>
+                    </div>
+                    <div style="font-size: 0.9rem;">
+                        Tid for innsjekk ✨
+                    </div>
+                </div>
+                <div style="margin-top: 20px; font-size: 0.8rem; color: #aaa;">
+                    Trykk på varselet for å åpne
+                </div>
+            </div>
+
+            <div id="app-screen" class="page">
+                <div class="logo-area">
+                    <div class="heart-icon">💙</div>
+                    <div class="logo-text">MIND<br>LINGO</div>
+                    <div class="logo-sub">FEEL IT SPEAK IT HEAL IT</div>
+                </div>
+
+                <div class="question-card" onclick="navigateTo('positiv-screen')">
+                    Opplevde du noe positivt idag?
+                </div>
+
+                <div class="question-card" onclick="navigateTo('detail-screen')">
+                    Hvordan føler du deg i dag? <br>
+                    <small style="opacity: 0.7">(0–10)</small>
+                </div>
+
+                <div class="question-card" onclick="navigateTo('endring-screen')">
+                    Når merket du sist en tydelig endring i hvordan du har det?
+                </div>
+            </div>
+
+            <div id="detail-screen" class="page">
+                <h3 style="text-align: center; color: #333;">Hvordan føler du deg i dag?</h3>
+                
+                <div class="scale-container">
+                    <button class="scale-btn" onclick="triggerRewind(this)">0</button>
+                    <button class="scale-btn" onclick="triggerRewind(this)">1</button>
+                    <button class="scale-btn" onclick="triggerRewind(this)">2</button>
+                    <button class="scale-btn" onclick="triggerRewind(this)">3</button>
+                    <button class="scale-btn" onclick="triggerRewind(this)">4</button>
+                    <button class="scale-btn" onclick="triggerRewind(this)">5</button>
+                    <button class="scale-btn" onclick="triggerRewind(this)">6</button>
+                    <button class="scale-btn" onclick="triggerRewind(this)">7</button>
+                    <button class="scale-btn" onclick="triggerRewind(this)">8</button>
+                    <button class="scale-btn" onclick="triggerRewind(this)">9</button>
+                    <button class="scale-btn" onclick="triggerRewind(this)">10</button>
+                </div>
+                <button class="back-btn" onclick="navigateTo('app-screen')" style="margin-top: 40px;">Avbryt</button>
+            </div>
+
+            <div id="positiv-screen" class="page">
+                <div class="generic-content">
+                    <h3>Positivt i dag</h3>
+                    <textarea style="width: 100%; height: 100px; border: 1px solid #ddd; border-radius: 10px; padding: 10px; box-sizing: border-box;" placeholder="Skriv her..."></textarea>
+                    <button class="scale-btn" style="width: 100%; border-radius: 10px; margin-top: 10px;" onclick="triggerRewind(this)">Lagre</button>
+                    <button class="back-btn" onclick="navigateTo('app-screen')">Tilbake</button>
+                </div>
+            </div>
+
+            <div id="endring-screen" class="page">
+                <div class="generic-content">
+                    <h3>Siste endring</h3>
+                    <p>Velg tidspunkt:</p>
+                    <button class="question-card" style="width:100%" onclick="triggerRewind(this)">I dag</button>
+                    <button class="question-card" style="width:100%" onclick="triggerRewind(this)">I går</button>
+                    <button class="question-card" style="width:100%" onclick="triggerRewind(this)">En uke siden</button>
+                    <button class="back-btn" onclick="navigateTo('app-screen')">Tilbake</button>
+                </div>
+            </div>
+
+            <div class="rewind-overlay" id="rewind-layer">
+                <div class="rewind-icon">⏪</div>
+                <p style="color: #333; margin-top: 10px; font-weight: bold;">Lagrer & Spoler tilbake...</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Klokke funksjon
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('clock').innerText = `${hours}:${minutes}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Navigasjons funksjon
+        function navigateTo(pageId) {
+            // Skjul alle sider
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+
+            // Vis ønsket side
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Hovedfunksjon for når bruker fullfører en handling (Rewind)
+        function triggerRewind(btn) {
+            // Visuell feedback på knappen
+            btn.classList.add('active');
+            
+            const rewindLayer = document.getElementById('rewind-layer');
+
+            // Vent 300ms så bruker ser klikket
+            setTimeout(() => {
+                rewindLayer.style.display = 'flex';
+                
+                // Spol tilbake animasjon varer i 1.5 sekunder
+                setTimeout(() => {
+                    // Fjern overlay
+                    rewindLayer.style.display = 'none';
+                    
+                    // Nullstill knapper
+                    const allBtns = document.querySelectorAll('.scale-btn, .question-card');
+                    allBtns.forEach(b => b.classList.remove('active'));
+
+                    // Gå til start (Låseskjerm)
+                    navigateTo('lock-screen');
+                    
+                }, 1500); 
+            }, 300);
+        }
+    </script>
+
+</body>
+</html>
